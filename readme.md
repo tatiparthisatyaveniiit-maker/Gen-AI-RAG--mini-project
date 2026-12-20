@@ -1,4 +1,4 @@
-# FinTech Compliance RAG Assistant
+ FinTech Compliance RAG Assistant
 
 A team-built Retrieval-Augmented Generation (RAG) assistant that answers questions
 about FinTech compliance processes and payment workflows from a PDF knowledge base.
@@ -12,9 +12,7 @@ Built at the **Agnite Hackathon** with LangChain, Google Gemini, FAISS and Strea
 This project was developed collaboratively by a team at the Agnite Hackathon.
 
 | Member | Profile |
-|---|---|
-| [Teammate name] | [GitHub/LinkedIn link] |
-| [Teammate name] | [GitHub/LinkedIn link] |
+
 | Satyaveni Tatiparthi | [LinkedIn](https://www.linkedin.com/in/satyaveni-t-206198305/) |
 
 ### My Contribution
