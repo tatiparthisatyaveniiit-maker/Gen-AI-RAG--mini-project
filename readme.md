@@ -1,71 +1,129 @@
-# FinTech Compliance & Payment Workflow RAG Assistant 🏦💳
+# FinTech Compliance RAG Assistant
 
-A Retrieval-Augmented Generation (RAG) assistant built specifically for the Financial Technology (FinTech) domain. The app helps summarize and query complex FinTech compliance processes and payment workflows using LangChain, Google Gemini API, and FAISS vector database.
+A team-built Retrieval-Augmented Generation (RAG) assistant that answers questions
+about FinTech compliance processes and payment workflows from a PDF knowledge base.
+Built at the **Agnite Hackathon** with LangChain, Google Gemini, FAISS and Streamlit.
 
-## Features ✨
+![Architecture](./flowchart.png)
+<!-- [PENDING: screenshot of the Streamlit UI] -->
 
-- **Intelligent RAG**: Powered by LangChain, a FAISS local vector database, and Google Generative AI (Gemini Flash).
-- **API Key Rotation**: Automatically rotates through multiple Google API Keys to handle API quota limits via `ResourceExhausted` safe fallback.
-- **Strict Compliance Guardrails**: Validates user inputs and ensures queries on topics like "bypassing KYC" or "money laundering" are explicitly blocked before processing.
-- **Structured Answers**: Uses system prompts to return structured, precise, and concise answers, formatted with headings and bullet points based purely on provided context.
-- **Source Tracing**: Identifies and links the exact source chunks (with page numbers) used for every generated answer.
+## Team Project
 
-## Tech Stack 🛠️
+This project was developed collaboratively by a team at the Agnite Hackathon.
 
-- **Frontend**: Streamlit
-- **LLM/Embeddings**: Google Gemini (`gemini-2.5-flash` for generation, `gemini-embedding-001` for vector embeddings)
-- **Vector Database**: FAISS (in-memory & local-filesystem persistence via CPU)
-- **Orchestration**: LangChain, PyPDFLoader
+| Member | Profile |
+|---|---|
+| [Teammate name] | [GitHub/LinkedIn link] |
+| [Teammate name] | [GitHub/LinkedIn link] |
+| Satyaveni Tatiparthi | [LinkedIn](https://www.linkedin.com/in/satyaveni-t-206198305/) |
 
-## Setup Instructions 🚀
+### My Contribution
 
-### 1. Requirements
+My role was collaborative, alongside the development team:
 
-Ensure you have Python 3.9+ installed.
+- **Research and analysis:** researched how a FinTech compliance RAG system could
+  be designed and evaluated suitable implementation approaches.
+- **Testing and validation:** tested the application, reviewed its responses, and
+  identified areas that needed improvement.
+- **Prompt engineering:** worked on refining the system prompt (`prompts.py`) to make
+  responses more relevant and useful. [PENDING: specific changes you made]
+- **Documentation:** contributed to documenting the project's functionality and
+  implementation.
+- **Improvements:** took part in identifying issues, discussing fixes, and refining
+  the overall solution.
+
+The RAG pipeline and application were built by the team; I did not develop them
+independently.
+
+## How It Works
+
+1. **Ingest:** the PDF is loaded with PyPDFLoader, split into chunks (900 characters,
+   150 overlap), embedded with `gemini-embedding-001`, and saved as a local FAISS
+   index in `vectorstore/`.
+2. **Retrieve:** the user's question is matched against the index and the top 5
+   chunks are returned. Each chunk is passed to the model labelled with its page
+   number.
+3. **Generate:** `gemini-2.5-flash` answers using only the retrieved context,
+   following the system prompt.
+
+**Prompt design (`prompts.py`):** answers must come only from the retrieved context;
+if the answer is absent, the assistant replies that the information is not available
+in the provided documentation; it does not give financial advice or explain how to
+bypass compliance; responses are limited to 300–400 words in a fixed structure
+(overview, step-by-step process, key compliance or technical checks, short summary).
+
+**Input guardrail (`guardrails.py`):** a keyword check flags queries containing any of
+ten phrases, such as "bypass", "fake kyc" or "launder money".
+
+**API key rotation:** the engine reads up to three Gemini keys from environment
+variables and switches to the next key when a quota error (`ResourceExhausted`)
+occurs.
+
+**Streamlit app (`app.py`):** on startup the app builds the FAISS index from the PDF
+if no index exists, and otherwise loads the saved one. A query flagged by the
+guardrail is rejected with a policy message before any retrieval or generation.
+Otherwise the answer is displayed together with the page numbers of the sources used.
+
+## Tech Stack
+
+Python, Streamlit, LangChain, Google Gemini (`gemini-2.5-flash`, `gemini-embedding-001`),
+FAISS, PyPDFLoader.
+
+## Setup
 
 ```bash
-git clone <your-repo>
-cd system-directory
-```
-
-### 2. Install Dependencies
-
-Install the required Python packages:
-
-```bash
+git clone https://github.com/tatiparthisatyaveniiit-maker/Gen-AI-RAG--mini-project.git
+cd Gen-AI-RAG--mini-project
 pip install -r requirements.txt
 ```
 
-### 3. Setup Environment Variables
+Create a `.env` file in the project root (never commit it):
 
-Create a `.env` file in the root directory and add your Google Gemini API keys. (The system supports rotating through up to 3 keys).
-
-```env
-GOOGLE_API_KEY_1=your_first_gemini_api_key_here
-GOOGLE_API_KEY_2=your_second_gemini_api_key_here
-GOOGLE_API_KEY_3=your_third_gemini_api_key_here
+```
+GOOGLE_API_KEY_1=your_key_here
+GOOGLE_API_KEY_2=optional_second_key
+GOOGLE_API_KEY_3=optional_third_key
 ```
 
-### 4. Provide the Knowledge Base
-
-Ensure you have a PDF file named `fintech_master.pdf` outlining your FinTech documents, workflows, and compliance processes.
-
-Place this file into the `data/` directory:
+Create the `data/` folder (it is git-ignored, so it does not exist after cloning):
 
 ```bash
 mkdir -p data
-# Copy your document into the directory
-cp /path/to/your/fintech_master.pdf data/fintech_master.pdf
 ```
 
-### 5. Run the Application
-
-Start the Streamlit development server:
+Then place your knowledge base at `data/fintech_master.pdf`. This file is not included in
+the repository. [PENDING: what the hackathon PDF was, and whether a public sample can
+be linked]
 
 ```bash
 streamlit run app.py
 ```
 
-The app will become available at `http://localhost:8501`.
+## Testing
 
-_Note: On the first successful query, the app will automatically ingest your `fintech_master.pdf` into a FAISS index stored in `vectorstore/`. Subsequent queries will load the generated FAISS index directly._
+[PENDING: filled only from your actual test notes]
+
+| Test question | Expected | Observed | Outcome / change made |
+|---|---|---|---|
+| [your real query] | [..] | [..] | [..] |
+
+## Known Limitations
+
+- The knowledge base is a single hard-coded PDF path (`data/fintech_master.pdf`).
+- The guardrail is a keyword match on 10 phrases. It can block legitimate compliance
+  questions that contain a word like "bypass" or "exploit", and it will miss
+  rephrased harmful requests.
+- Key rotation only moves forward. Once a key is exhausted it is not retried until the
+  app restarts, and when all keys are exhausted requests fail.
+- Chunks are embedded one request at a time, so indexing a large PDF is slow and uses
+  a lot of quota.
+- Retrieval is a fixed top-5 similarity search with no re-ranking or relevance
+  threshold. The "not available in the documentation" reply depends on the model
+  following the prompt.
+- The FAISS index is loaded with `allow_dangerous_deserialization=True`. Only load
+  indexes you created yourself.
+- No automated tests are included in the repository.
+
+## License
+
+[PENDING: team decision]
